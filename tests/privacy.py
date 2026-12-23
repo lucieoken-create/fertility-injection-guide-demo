@@ -2,7 +2,9 @@
 from pathlib import Path
 import re,json,subprocess,hashlib,base64
 ROOT=Path(__file__).resolve().parents[1]
-ALLOWED={'.gitignore','README.md','app.js','assets/illustrations.json','build.py','celebration.js','example-plan.json','index.html','index.template.html','serve.py','styles.css','tests/privacy.py','tests/browser.mjs','CONTENT-SOURCES.md','AGENTS.md','DESIGN-GUIDE.md'}
+ALLOWED={'.gitignore','README.md','app.js','assets/illustrations.json','build.py','celebration.js','example-plan.json','index.html','index.template.html','serve.py','styles.css','tests/privacy.py','tests/browser.mjs','CONTENT-SOURCES.md','AGENTS.md','DESIGN-GUIDE.md','docs/readme/guide.jpg'}
+# Images can't be text-scanned. Each one is viewed first, then pinned to its exact contents here.
+REVIEWED_IMAGES={'5e9c6b63b873a9fac52b8ffa505d6d02d1576c39a83c3a93f6cc4d3e4844637b'}
 files={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and '.git' not in p.relative_to(ROOT).parts and '__pycache__' not in p.parts}
 assert files==ALLOWED,('Unexpected or missing files',sorted(files^ALLOWED))
 patterns={
@@ -27,6 +29,7 @@ PUBLIC_SOURCES=[
  'https://www.menopur.com/wp-content/uploads/2023/12/Menopur-Injection-Guide_English.pdf'
 ]
 def scan(name,data):
+ if hashlib.sha256(data).hexdigest() in REVIEWED_IMAGES:return
  text=data.decode('utf-8').replace('http://www.w3.org/2000/svg','')
  for source in PUBLIC_SOURCES+PUBLIC_LINKS:text=text.replace(source,'PUBLIC_SOURCE')
  for label,pattern in patterns.items():assert not re.search(pattern,text,re.I),(name,label)
